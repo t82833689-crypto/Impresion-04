@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket de Entrada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Estilos Generales --- */
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 6px;
+            -webkit-print-color-black: exact;
+        }
+
+        /* --- Contenedor Principal del Ticket --- */
+        .ticket-container {
+            position: relative;
+            width: 250px;
+            background: #ffffff;
+            padding: 5px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* --- Marca de Agua --- */
+        .ticket-container::before {
+            content: 'RENZO C9';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 60px;
+            font-weight: 600;
+            color: #f0f0f0;
+            opacity: 0.5;
+            z-index: -1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* --- Cabecera del Ticket --- */
+        .ticket-header {
+            text-align: center;
+            /* ELIMINADO: border-bottom: 2px dashed #000000; */
+            padding-bottom: 1px;
+            margin-bottom: 1px;
+        }
+
+        /* NUEVO: Línea punteada personalizada con más espacio */
+        .ticket-header::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 1px; /* Línea más delgada */
+            background-image: linear-gradient(to right, #000 40%, transparent 40%); /* 40% negro, 60% transparente para más espacio */
+            background-size: 8px 1px; /* Tamaño del patrón: 10px de ancho, 1px de alto */
+            margin-top: 4px; /* Espacio entre el título y la línea */
+        }
+        
+        .parking-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .ticket-title {
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 1px;
+            letter-spacing: 1px;
+        }
+
+        /* --- Cuerpo del Ticket (Datos) --- */
+        .ticket-body {
+            font-size: 10px;
+        }
+        
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 1px 0;
+        }
+
+        /* --- Clase para filas con línea separadora superior --- */
+        .separator-top {
+            border-top: 1px solid #000; /* Línea más delgada */
+            margin-top: 4px;
+            padding-top: 4px;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #000;
+        }
+
+        .data-value {
+            font-weight: 600;
+            color: #000;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- Estilo para hacer la placa y tarifa más grandes --- */
+        .large-value {
+            font-size: 13px;
+        }
+
+        /* --- Pie del Ticket (Instrucciones) --- */
+        .ticket-footer {
+            text-align: center;
+            margin-top: 4px;
+            padding-top: 1px;
+            border-top: 1px solid #000000; /* Línea más delgada */
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+        
+        /* --- Estilos para Impresión --- */
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .ticket-container::before {
+                color: #f8f8f8;
+                opacity: 0.3;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ticket-container">
+        <!-- Cabecera -->
+        <header class="ticket-header">
+            <h1 class="parking-name">PARKING RENZO C9</h1>
+            <div class="ticket-title">TICKET ENTRADA</div>
+        </header>
+
+        <!-- Cuerpo con los datos -->
+        <main class="ticket-body">
+            <div class="data-row">
+                <span class="data-label">TICKET N°:</span>
+                <span class="data-value" id="ticket-number">{{TicketNumber}}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">FECHA/HORA:</span>
+                <span class="data-value" id="date-time">{{DateTime}}</span>
+            </div>
+            
+            <!-- Separación 1: Inicio de datos del vehículo -->
+            <div class="data-row separator-top">
+                <span class="data-label">PLACA:</span>
+                <span class="data-value large-value" id="license-plate">{{LicensePlate}}</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">NOMBRE:</span>
+                <span class="data-value" id="user">{{User}}</span>
+            </div>
+            
+            <!-- Separación 2: Inicio de datos de tarifa y salida -->
+            <div class="data-row separator-top">
+                <span class="data-label">TARIFA:</span>
+                <span class="data-value large-value" id="rate">{{Rate}}</span>
+            </div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="ticket-footer">
+            CONSERVE ESTE TICKET<br>OBLIGATORIO PARA SALIR
+        </footer>
+    </div>
+
+    <script>
+        // Función para obtener los parámetros de la URL
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return decodeURIComponent(urlParams.get(param));
+        }
+
+        // Función para rellenar los datos en el ticket
+        function fillTicket() {
+            document.getElementById('ticket-number').innerText = getQueryParam('TicketNumber') || 'N/A';
+            document.getElementById('date-time').innerText = getQueryParam('DateTime') || 'N/A';
+            document.getElementById('license-plate').innerText = getQueryParam('LicensePlate') || 'N/A';
+            document.getElementById('user').innerText = getQueryParam('User') || 'N/A';
+            document.getElementById('rate').innerText = getQueryParam('Rate') || 'N/A';
+        }
+
+        // NUEVO: Función de carga que rellena e imprime automáticamente
+        window.onload = function() {
+            // 1. Primero, rellena el ticket con los datos de la URL
+            fillTicket();
+
+            // 2. Espera un breve momento para asegurar que todo se ha renderizado
+            setTimeout(() => {
+                // 3. Luego, abre el diálogo de impresión del navegador
+                window.print();
+            }, 300); // 300 milisegundos de espera
+        };
+    </script>
+
+</body>
+</html>
